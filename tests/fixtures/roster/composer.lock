@@ -1,0 +1,12 @@
+{
+    "packages": [
+        {"name": "acme/billing", "version": "dev-main"},
+        {"name": "vendor/root-direct", "version": "v1.4.0"},
+        {"name": "vendor/module-runtime", "version": "v2.3.1"},
+        {"name": "vendor/deep", "version": "v0.9.0"}
+    ],
+    "packages-dev": [
+        {"name": "vendor/module-dev", "version": "v3.0.0"},
+        {"name": "vendor/mixed", "version": "v1.1.0"}
+    ]
+}

@@ -1,0 +1,8 @@
+{
+    "name": "acme/app",
+    "require": {
+        "php": "^8.3",
+        "acme/billing": "*",
+        "vendor/root-direct": "^1.0"
+    }
+}

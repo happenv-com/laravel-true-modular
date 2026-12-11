@@ -27,6 +27,30 @@ The companion packages ship their own skills, offered only when they are install
 
 Both point agents at the full docs under `vendor/happenv-com/laravel-true-modular/docs/`.
 
+## Packages your modules require
+
+Boost offers the guidelines and skills of **direct** dependencies only: the packages in the root
+`composer.json`'s `require` and `require-dev`. That keeps a package deep in the dependency tree from
+injecting instructions for the agent. In a modular monolith the root requires the modules, and each
+module requires its own packages, so to Boost every one of those looks transitive and is never
+offered.
+
+When [Laravel Roster](https://github.com/laravel/roster) is installed (Boost depends on it), this
+package replaces Roster's `ProjectManager` with `Happenv\LaravelTrueModular\Boost\ModuleDependenciesProjectManager`.
+It counts what a module declares in `require` or `require-dev` as declared by the application:
+
+- the package becomes direct, with its resolved version and the module's constraint;
+- it counts as a dev dependency only when every module that requires it does so in `require-dev`;
+- a package the root already requires is left as Roster read it;
+- nothing further down the tree is promoted, so Boost's protection still holds.
+
+`boost:install`, `boost:update --discover` and `boost:list-skills` then offer those packages like
+any root dependency. Which of them reach the agent is still decided by `boost.json` (`packages` and
+`skills`), as for every third-party package.
+
+A project or test harness that binds a `ProjectManager` of its own keeps it: only Roster's own class
+is replaced.
+
 ## Keeping them in sync
 
 The Boost resources intentionally summarize the same rules documented in this `docs/` directory —

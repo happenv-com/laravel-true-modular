@@ -22,12 +22,14 @@
         "thecodingmachine/phpstan-safe-rule": "^1.2",
         "rector/rector": "^2.5",
         "larastan/larastan": "^3.10",
+        "laravel/roster": "^1.1",
         "livewire/livewire": "^3.0 || ^4.0",
         "boundwize/structarmed": "^0.18 || ^0.19 || ^0.20 || ^0.21 || ^0.22"
     },
     "suggest": {
         "happenv-com/laravel-access-control": "Laravel Access Control for managing permissions and roles in modular applications",
-        "happenv-com/laravel-true-modular-phpstan": "PHPStan rules for Laravel True Modular"
+        "happenv-com/laravel-true-modular-phpstan": "PHPStan rules for Laravel True Modular",
+        "laravel/boost": "Offers the guidelines and skills of the packages your modules require (see README, Laravel Boost)"
     },
     "minimum-stability": "stable",
     "autoload": {
