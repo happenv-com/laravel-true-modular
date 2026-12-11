@@ -36,7 +36,8 @@ function moduleDependenciesManager(): ModuleDependenciesProjectManager
         ],
     ]);
 
-    return new class($registry) extends ModuleDependenciesProjectManager
+    // Parenthesised: member access on `new class` without them needs PHP 8.4, the package supports 8.3.
+    return (new class($registry) extends ModuleDependenciesProjectManager
     {
         public function useScan(ProjectScan $scan): static
         {
@@ -44,7 +45,7 @@ function moduleDependenciesManager(): ModuleDependenciesProjectManager
 
             return $this;
         }
-    }->useScan(ProjectScan::scan(dirname(__DIR__, 2).'/fixtures/roster'));
+    })->useScan(ProjectScan::scan(dirname(__DIR__, 2).'/fixtures/roster'));
 }
 
 function rosterPackage(ProjectManager $manager, string $name): Package
