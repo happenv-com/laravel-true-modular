@@ -17,6 +17,7 @@ use Happenv\LaravelTrueModular\Architecture\Renderer\RendererRegistry;
 use Happenv\LaravelTrueModular\Architecture\Renderer\TreeRenderer;
 use Happenv\LaravelTrueModular\Architecture\Renderer\WhyTextRenderer;
 use Happenv\LaravelTrueModular\Architecture\Source\ComposerArchitectureSource;
+use Happenv\LaravelTrueModular\Boost\ModuleDependenciesProjectManager;
 use Happenv\LaravelTrueModular\Commands\CacheModulesCommand;
 use Happenv\LaravelTrueModular\Commands\ClearModulesCacheCommand;
 use Happenv\LaravelTrueModular\Commands\ListModulesCommand;
@@ -37,6 +38,7 @@ use Happenv\LaravelTrueModular\ModuleSystem\ModuleRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Roster\ProjectManager;
 use Override;
 
 class KernelServiceProvider extends ServiceProvider
@@ -104,6 +106,8 @@ class KernelServiceProvider extends ServiceProvider
 
         $this->app->singletonIf(ModuleActivation::class, static fn (): ModuleActivation => ModuleActivation::make());
 
+        $this->countModuleDependenciesAsDirectForBoost();
+
         $this->app->singleton(
             ModuleActivationAudit::class,
             static fn (Application $app): ModuleActivationAudit => new ModuleActivationAudit(
@@ -146,6 +150,27 @@ class KernelServiceProvider extends ServiceProvider
             static fn (Application $app): RendererRegistry => new RendererRegistry(
                 $app->tagged('architecture.renderers'),
             ),
+        );
+    }
+
+    /**
+     * Let Laravel Boost offer the guidelines and skills of the packages the modules require.
+     *
+     * Boost reads them only from direct dependencies of the root `composer.json`, and in a modular
+     * monolith those are the modules, not the packages they bring in. Only Roster's own manager
+     * is replaced: a project or a test harness that bound a manager of its own keeps it.
+     */
+    private function countModuleDependenciesAsDirectForBoost(): void
+    {
+        if (! class_exists(ProjectManager::class)) {
+            return;
+        }
+
+        $this->app->extend(
+            ProjectManager::class,
+            static fn (ProjectManager $manager, Application $app): ProjectManager => $manager::class === ProjectManager::class
+                ? new ModuleDependenciesProjectManager($app->make(ModuleRegistry::class))
+                : $manager,
         );
     }
 }

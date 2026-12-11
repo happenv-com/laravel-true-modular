@@ -225,6 +225,8 @@ coding agent, and one of the biggest reasons to adopt this architecture today.
 - **It already knows the conventions.** The package ships
   [Laravel Boost](https://laravel.com/docs/boost) resources auto-installed by `boost:install`, so an
   agent picks up the lifecycle, the `Module` builder, and the rules without docs in the prompt.
+  Boost also offers the guidelines and skills of the packages your modules require, not only of
+  the root's own dependencies ([docs/laravel-boost.md](docs/laravel-boost.md#packages-your-modules-require)).
 
 See [docs/agentic-coding.md](docs/agentic-coding.md) for the full agent workflow.
 
