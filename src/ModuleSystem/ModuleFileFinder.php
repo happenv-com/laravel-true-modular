@@ -84,7 +84,6 @@ final readonly class ModuleFileFinder
      */
     public function findClasses(string $directory, string $namespaceSegment): Collection
     {
-        /** @phpstan-ignore return.type */
         return $this->findFiles($directory)
             ->map(fn (array $item): array => [
                 ...$item,
@@ -106,7 +105,6 @@ final readonly class ModuleFileFinder
      */
     public function findClassesReverse(string $directory, string $namespaceSegment): Collection
     {
-        /** @phpstan-ignore return.type */
         return $this->findFilesReverse($directory)
             ->map(fn (array $item): array => [
                 ...$item,
