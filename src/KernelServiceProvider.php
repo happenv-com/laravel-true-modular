@@ -30,16 +30,24 @@ use Happenv\LaravelTrueModular\Commands\ModuleWhyCommand;
 use Happenv\LaravelTrueModular\Commands\SeedModulesCommand;
 use Happenv\LaravelTrueModular\Commands\SetupCommand;
 use Happenv\LaravelTrueModular\Generators\ModuleGenerator;
+use Happenv\LaravelTrueModular\ModuleSystem\DisabledModuleRoutes;
 use Happenv\LaravelTrueModular\ModuleSystem\ModuleActivation;
 use Happenv\LaravelTrueModular\ModuleSystem\ModuleActivationAudit;
 use Happenv\LaravelTrueModular\ModuleSystem\ModuleFileFinder;
 use Happenv\LaravelTrueModular\ModuleSystem\ModuleManifestRepository;
 use Happenv\LaravelTrueModular\ModuleSystem\ModuleRegistry;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Routing\Events\RouteMatched;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Roster\ProjectManager;
 use Override;
+use RuntimeException;
+use Safe\Exceptions\FilesystemException;
+use Safe\Exceptions\JsonException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class KernelServiceProvider extends ServiceProvider
 {
@@ -49,9 +57,15 @@ class KernelServiceProvider extends ServiceProvider
      * only fires under {@see Application}. Otherwise the commands (including
      * `true-modular:setup`, which swaps the app over) would be undiscoverable on
      * a fresh install still running the stock Illuminate Application.
+     *
+     * @throws FilesystemException
+     * @throws JsonException
+     * @throws RuntimeException
      */
     public function boot(): void
     {
+        $this->refuseCachedRoutesOfDisabledModules();
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 SetupCommand::class,
@@ -151,6 +165,35 @@ class KernelServiceProvider extends ServiceProvider
                 $app->tagged('architecture.renderers'),
             ),
         );
+    }
+
+    /**
+     * Answer 404 for a cached route of a module that is switched off, as if the route cache had
+     * been written without it. Costs nothing unless routes are cached and a module is disabled.
+     *
+     * @throws FilesystemException
+     * @throws JsonException
+     * @throws RuntimeException
+     */
+    private function refuseCachedRoutesOfDisabledModules(): void
+    {
+        if (! $this->app instanceof CachesRoutes || ! $this->app->routesAreCached()) {
+            return;
+        }
+
+        $activation = $this->app->make(ModuleActivation::class);
+
+        if ($activation->disabled() === []) {
+            return;
+        }
+
+        $disabledRoutes = new DisabledModuleRoutes($this->app->make(ModuleRegistry::class), $activation);
+
+        Event::listen(static function (RouteMatched $event) use ($disabledRoutes): void {
+            if ($disabledRoutes->contains($event->route)) {
+                throw new NotFoundHttpException(sprintf('The route %s could not be found.', $event->request->path()));
+            }
+        });
     }
 
     /**

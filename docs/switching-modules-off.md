@@ -43,6 +43,13 @@ With no provider registered, the module contributes nothing — no config merge,
 migrations, no scheduled tasks, no panel plugins. Its tables stay in the schema with their data;
 switching the module back on later simply runs the migrations it missed.
 
+This holds with a **route cache** written before the module was switched off, too: the cached file
+still contains the module's routes, and the package answers them with 404. That covers the module's
+route files and every route whose controller lives in the module's namespace. Routes of a package the
+module `owns` are not recognised in an older cache, so run `php artisan route:cache` (or `optimize`)
+with the same disabled list the application runs with. The configuration cache needs the same: it keeps
+what the module had merged into the configuration when the cache was written.
+
 Nothing is disabled by default, and when the disabled list is empty the filter returns the manifest
 untouched without ever reading the module registry — an application that configures neither channel
 behaves exactly as it did before this feature existed.
